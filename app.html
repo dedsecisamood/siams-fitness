@@ -1335,7 +1335,7 @@ const ART={
   'mat':()=>Fl()+Rc(30,136,200,12,6,PADC)+Ci(130,70,26,'none',ACC,3)+Ln(130,70,130,54,3,ACC)+Ln(130,70,142,78,3,ACC)+Ln(124,40,136,40,3,ACC),
   'captain':()=>Fl()+Ln(172,16,172,152,3)+Pd(150,40,150,108,12)+Pd(150,46,98,46,10)+Hd(96,36,96,56)+Pd(140,132,172,132,7)+Ln(122,152,200,152)
 };
-const V3D=new Set(['barbell-bench','seated-db-shoulder-press','incline-db-press','db-lateral-raise','rope-pushdown']);
+const V3D=new Set(['barbell-bench','seated-db-shoulder-press','incline-db-press','db-lateral-raise','rope-pushdown','lat-pulldown','seated-cable-row','cs-db-row','face-pull','barbell-curl','cable-lateral-raise','assisted-pullup','single-arm-db-row','straight-arm-pulldown','reverse-pec-deck','hammer-curl','goblet-squat','db-rdl','leg-press','seated-leg-curl','standing-calf','plank','walking-lunge','leg-extension','lying-leg-curl','hanging-knee-raise']);
 function art3d(e){return V3D.has(e.k)?`<div class="v3d" data-ex="${e.k}" data-pri="${e.pri.join(',')}" data-sec="${e.sec.join(',')}" data-name="${esc(e.n)}">${equipSvg(e)}<span class="load">Loading 3D…</span></div>`:equipSvg(e)}
 function equipSvg(e,cls='art'){
   const draw=e.eq==='cable'?cableArt(e.pulley,e.att):(ART[e.eq]||ART.dumbbells)();
@@ -2062,6 +2062,6 @@ initCloud();
 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="viewer3d.js?v=1"></script>
+<script type="module" src="viewer3d.js?v=2"></script>
 </body>
 </html>
