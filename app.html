@@ -314,6 +314,11 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
 /* Art + muscle map */
 .art{width:100%;height:auto;display:block}
+.v3d{position:relative;width:100%;aspect-ratio:4/3;min-height:240px;border-radius:16px;overflow:hidden;background:var(--surface-2)}
+.v3d>svg{position:absolute;inset:0;width:100%;height:100%;padding:12%;box-sizing:border-box}
+.v3d .load{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:12px;color:var(--muted);animation:v3dl 0s 10s forwards}
+@keyframes v3dl{to{visibility:hidden}}
+.exday-grid .art-box:has(.v3d){grid-column:1/-1}
 .art-l{font-size:11px;fill:var(--muted);font-family:var(--font)}
 .art-box{background:var(--surface-2);border-radius:18px;padding:10px 14px}
 .bodymap{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
@@ -1330,6 +1335,8 @@ const ART={
   'mat':()=>Fl()+Rc(30,136,200,12,6,PADC)+Ci(130,70,26,'none',ACC,3)+Ln(130,70,130,54,3,ACC)+Ln(130,70,142,78,3,ACC)+Ln(124,40,136,40,3,ACC),
   'captain':()=>Fl()+Ln(172,16,172,152,3)+Pd(150,40,150,108,12)+Pd(150,46,98,46,10)+Hd(96,36,96,56)+Pd(140,132,172,132,7)+Ln(122,152,200,152)
 };
+const V3D=new Set(['barbell-bench','seated-db-shoulder-press','incline-db-press','db-lateral-raise','rope-pushdown']);
+function art3d(e){return V3D.has(e.k)?`<div class="v3d" data-ex="${e.k}" data-pri="${e.pri.join(',')}" data-sec="${e.sec.join(',')}" data-name="${esc(e.n)}">${equipSvg(e)}<span class="load">Loading 3D…</span></div>`:equipSvg(e)}
 function equipSvg(e,cls='art'){
   const draw=e.eq==='cable'?cableArt(e.pulley,e.att):(ART[e.eq]||ART.dumbbells)();
   return `<svg class="${cls}" viewBox="0 0 260 165" role="img" aria-label="${esc(EQUIP[e.eq].n)}">${draw}</svg>`;
@@ -1513,7 +1520,7 @@ function vEx(){
   <section class="hero"><span class="eyebrow">${esc(P.name)} · exercise ${i+1} of ${P.ex.length} · ${e.main?'main lift':e.lat?'V-taper builder':'accessory'}</span><h1>${esc(e.n)}</h1><p class="sub num">This week: ${setsFor(e,wk)} sets × ${repTxt(e)} · rest ${Math.floor(e.rest/60)}:${pad(e.rest%60)} · ${e.unit==='sec'?'stop before your hips sag':'stop '+ph.rir+' reps short'} of failure.</p></section>
   <div class="ex-hero">
     <div class="card"><div class="card-head"><div><span class="eyebrow">Look for this</span><h2>${esc(eq.n)}</h2></div><button class="check" type="button" data-act="found" data-eq="${e.eq}" aria-pressed="${found}" aria-label="Found this machine at my gym" title="Found it at my gym">${CHECK}</button></div>
-      <div class="art-box">${equipSvg(e)}</div><p class="small muted" style="margin-top:10px">${esc(eq.find)}</p>${cableInfo}
+      <div class="art-box">${art3d(e)}</div><p class="small muted" style="margin-top:10px">${esc(eq.find)}</p>${cableInfo}
       <p class="small" style="margin-top:10px"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);margin-right:6px"></span>Blue = the part you hold or move.</p></div>
     <div class="card"><span class="eyebrow">Muscles it trains</span><h2 style="margin-bottom:10px">${esc(e.pri.map(m=>MUSCLE_NAMES[m]).join(' + '))}</h2>${bodyMap(e.pri,e.sec)}
       <div class="legend-m"><span><i></i>Main target</span>${e.sec.length?`<span><i class="s"></i>Helpers: ${esc(e.sec.map(m=>MUSCLE_NAMES[m]).join(', '))}</span>`:''}</div></div>
@@ -1636,7 +1643,7 @@ function vDay(){
     return `<article class="card exday" id="x-${e.k}">
       <div class="exday-head"><span class="exnum" style="background:${P.color}">${i+1}</span><div class="main"><h3><a class="ex-link" href="#ex-${e.k}">${esc(e.n)}</a></h3>
         <p class="meta num">${setsFor(e,wk)} sets × ${repTxt(e)} · rest ${Math.floor(e.rest/60)}:${pad(e.rest%60)} · ${e.main?'main lift':e.lat?'V-taper builder':'accessory'}</p>${muscleTags(e)}</div></div>
-      <div class="exday-grid"><div class="art-box">${equipSvg(e)}<p class="small" style="margin-top:6px"><b>Machine:</b> ${esc(EQUIP[e.eq].n)}</p>${cable}</div><div class="art-box">${bodyMap(e.pri,e.sec)}</div></div>
+      <div class="exday-grid"><div class="art-box">${art3d(e)}<p class="small" style="margin-top:6px"><b>Machine:</b> ${esc(EQUIP[e.eq].n)}</p>${cable}</div><div class="art-box">${bodyMap(e.pri,e.sec)}</div></div>
       <p class="tip"><b>Key cue:</b> ${esc(e.cue)}${last?` <span class="muted">· Last time: ${last.sets.map(s=>`${fmt1(+s.w)} kg × ${s.r}`).join(', ')}</span>`:''}</p>
       <details class="exdet" ${i===0?'open':''}><summary>How to do it perfectly</summary>
         <div class="grid g2" style="margin-top:12px">
@@ -2054,5 +2061,7 @@ route();
 initCloud();
 
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="viewer3d.js?v=1"></script>
 </body>
 </html>
