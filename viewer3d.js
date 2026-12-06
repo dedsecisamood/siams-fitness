@@ -472,7 +472,7 @@ class SkinFigure{
   constructor(src){
     this.g=new THREE.Group();this.root=src;this.g.add(src);this.b={};
     src.traverse(o=>{if(o.isBone||o.type==='Bone'||o.isObject3D){const k=alias(o.name);if(BONES.includes(k)&&!this.b[k])this.b[k]=o}
-      if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(/headwear|hat|glasses/i.test(o.name))o.visible=false}});
+      if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
     const miss=['Hips','Spine','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'].filter(k=>!this.b[k]);
     if(miss.length)throw new Error('Avatar is missing bones: '+miss.join(', '));
     this.g.updateMatrixWorld(true);
