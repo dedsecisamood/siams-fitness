@@ -464,6 +464,83 @@ const SCENES2={
 };
 Object.assign(SCENES,SCENES2);
 
+/* ---------- your own avatar: a rigged .glb (Mixamo / MetaPerson / Avaturn / Ready Player Me bone names) driven by the same correct-form poses ---------- */
+const BONES=['Hips','Spine','Spine1','Spine2','Neck','Head','LeftShoulder','LeftArm','LeftForeArm','LeftHand','RightShoulder','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightUpLeg','RightLeg','RightFoot','RightToeBase'];
+const alias=n=>String(n||'').replace(/^mixamorig[:_]?/i,'').replace(/^Armature[|_]/,'');
+function basisQ(a,b){const x=a.clone().normalize(),y=perp(x,b),z=x.clone().cross(y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}
+class SkinFigure{
+  constructor(src){
+    this.g=new THREE.Group();this.root=src;this.g.add(src);this.b={};
+    src.traverse(o=>{if(o.isBone||o.type==='Bone'||o.isObject3D){const k=alias(o.name);if(BONES.includes(k)&&!this.b[k])this.b[k]=o}
+      if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(/headwear|hat|glasses/i.test(o.name))o.visible=false}});
+    const miss=['Hips','Spine','Neck','Head','LeftArm','LeftForeArm','LeftHand','RightArm','RightForeArm','RightHand','LeftUpLeg','LeftLeg','LeftFoot','RightUpLeg','RightLeg','RightFoot'].filter(k=>!this.b[k]);
+    if(miss.length)throw new Error('Avatar is missing bones: '+miss.join(', '));
+    this.g.updateMatrixWorld(true);
+    const wp=k=>this.b[k].getWorldPosition(new THREE.Vector3());
+    /* face +z, stand on the floor, 1.84 m tall */
+    const toe=(this.b.LeftToeBase?wp('LeftToeBase'):wp('LeftFoot').add(V(0,0,.1))).sub(wp('LeftFoot'));
+    if(toe.z<0)src.rotation.y+=Math.PI;
+    this.g.updateMatrixWorld(true);
+    if(wp('LeftArm').x<wp('RightArm').x)src.scale.x*=-1;
+    this.g.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(src);const h=box.max.y-box.min.y||1.8;const sc=1.84/h;this.g.scale.setScalar(sc);this.g.position.y=-box.min.y*sc;this.g.updateMatrixWorld(true);
+    this.restQ={};this.restLQ={};for(const k in this.b){this.restQ[k]=this.b[k].getWorldQuaternion(new THREE.Quaternion());this.restLQ[k]=this.b[k].quaternion.clone()}
+    const d=(a,c)=>wp(c).sub(wp(a));
+    this.len={ua:d('LeftArm','LeftForeArm').length(),fa:d('LeftForeArm','LeftHand').length(),th:d('LeftUpLeg','LeftLeg').length(),sh:d('LeftLeg','LeftFoot').length()};
+    this.restDir={};for(const s of ['Left','Right']){this.restDir[s+'Arm']=d(s+'Arm',s+'ForeArm').normalize();this.restDir[s+'ForeArm']=d(s+'ForeArm',s+'Hand').normalize();
+      this.restDir[s+'UpLeg']=d(s+'UpLeg',s+'Leg').normalize();this.restDir[s+'Leg']=d(s+'Leg',s+'Foot').normalize();
+      this.restDir[s+'Foot']=this.b[s+'ToeBase']?d(s+'Foot',s+'ToeBase').normalize():V(0,-.3,1).normalize()}
+    this.hipsOff=wp('Hips').y-((wp('LeftUpLeg').y+wp('RightUpLeg').y)/2);
+    /* curl the fingers into a grip */
+    src.traverse(o=>{const k=alias(o.name);const m=k.match(/^(Left|Right)Hand(Index|Middle|Ring|Pinky|Thumb)([123])$/);if(!m)return;
+      const sideSign=m[1]==='Left'?1:-1;const amt=m[2]==='Thumb'?.35:1.15;
+      const qw=o.getWorldQuaternion(new THREE.Quaternion());const axisW=V(0,0,1).multiplyScalar(sideSign).applyQuaternion(new THREE.Quaternion());
+      const local=axisW.clone().applyQuaternion(qw.clone().invert());o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(local.normalize(),-amt))});
+    this.restLQ.__fingers=true;
+  }
+  setMuscles(){}
+  setW(k,q){const b=this.b[k];if(!b)return;const pq=b.parent.getWorldQuaternion(new THREE.Quaternion());b.quaternion.copy(pq.invert().multiply(q));b.updateMatrixWorld(true)}
+  pose(P){
+    const up=P.neck.clone().sub(P.pelvis).normalize(),side=perp(up,P.side),fwd=side.clone().cross(up).normalize();this.frame={up,side,fwd};
+    const F=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(side,up,fwd));
+    const hips=this.b.Hips;const tgt=P.pelvis.clone().addScaledVector(up,-.03+this.hipsOff);hips.parent.updateMatrixWorld(true);hips.position.copy(hips.parent.worldToLocal(tgt));
+    for(const k of ['Hips','Spine','Spine1','Spine2','Neck','Head'])if(this.b[k])this.setW(k,F.clone().multiply(this.restQ[k]));
+    for(const k of ['LeftShoulder','RightShoulder'])if(this.b[k]){this.b[k].quaternion.copy(this.restLQ[k]);this.b[k].updateMatrixWorld(true)}
+    const wp=k=>this.b[k].getWorldPosition(new THREE.Vector3());const L=this.len;
+    for(const [s,sg] of [['Left',1],['Right',-1]]){const T=s==='Left'?'L':'R';
+      /* arm */
+      const S=wp(s+'Arm'),grip=P['hand'+T];let E,W;
+      if(P['elbow'+T]){E=P['elbow'+T];W=E.clone().addScaledVector(grip.clone().sub(E).normalize(),L.fa)}
+      else{const r=ik(S,grip,L.ua,L.fa+.075,P['pole'+T]||V(0,-1,0));E=r.E;W=E.clone().addScaledVector(r.H.clone().sub(E).normalize(),L.fa)}
+      const d1=E.clone().sub(S).normalize(),d2=W.clone().sub(E).normalize();
+      let s1=perp(d1,d2);if(Math.abs(d1.dot(d2))>.995)s1=perp(d1,P['pole'+T]?P['pole'+T].clone().negate():fwd);
+      const ra=this.restDir[s+'Arm'];const qa=basisQ(d1,s1).multiply(basisQ(ra,V(0,0,1)).invert()).multiply(this.restQ[s+'Arm']);this.setW(s+'Arm',qa);
+      const hinge=d1.clone().cross(s1).normalize(),s2=hinge.clone().cross(d2).normalize();
+      const rf=this.restDir[s+'ForeArm'];const qf=basisQ(d2,s2).multiply(basisQ(rf,V(0,0,1)).invert()).multiply(this.restQ[s+'ForeArm']);this.setW(s+'ForeArm',qf);
+      this.b[s+'Hand'].quaternion.copy(this.restLQ[s+'Hand']);this.b[s+'Hand'].updateMatrixWorld(true);
+      this['S'+T]=S;this['E'+T]=E;this['H'+T]=W.clone().addScaledVector(d2,.075);
+      /* leg */
+      const Hp=wp(s+'UpLeg'),A=P['ankle'+T];const lr=ik(Hp,A,L.th,L.sh,P['kneePole'+T]||P.kneePole||fwd);const K=lr.E,An=lr.H;
+      const t1=K.clone().sub(Hp).normalize(),t2=An.clone().sub(K).normalize();let k1=perp(t1,t2);if(Math.abs(t1.dot(t2))>.995)k1=perp(t1,(P['kneePole'+T]||P.kneePole||fwd).clone().negate());
+      const qt=basisQ(t1,k1).multiply(basisQ(this.restDir[s+'UpLeg'],V(0,0,-1)).invert()).multiply(this.restQ[s+'UpLeg']);this.setW(s+'UpLeg',qt);
+      const kh=t1.clone().cross(k1).normalize(),k2=kh.clone().cross(t2).normalize();
+      const qs=basisQ(t2,k2).multiply(basisQ(this.restDir[s+'Leg'],V(0,0,-1)).invert()).multiply(this.restQ[s+'Leg']);this.setW(s+'Leg',qs);
+      const fd=(P['footDir'+T]||P.footDir||V(fwd.x,0,fwd.z)).clone().normalize(),fu=P['footUp'+T]||P.footUp||UP;
+      const qft=basisQ(fd,fu).multiply(basisQ(this.restDir[s+'Foot'],UP).invert()).multiply(this.restQ[s+'Foot']);this.setW(s+'Foot',qft);
+      if(this.b[s+'ToeBase']){this.b[s+'ToeBase'].quaternion.copy(this.restLQ[s+'ToeBase']);this.b[s+'ToeBase'].updateMatrixWorld(true)}
+    }
+  }
+}
+/* the avatar file: your own (saved in this browser) or none */
+let avatarP=null;
+function idbGet(){return new Promise(res=>{try{const r=indexedDB.open('b1-avatar',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{const tx=r.result.transaction('f','readonly').objectStore('f').get('glb');tx.onsuccess=()=>res(tx.result||null);tx.onerror=()=>res(null)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+async function loadAvatar(){
+  if(avatarP)return avatarP;
+  avatarP=(async()=>{const blob=window.B1_AVATAR_URL?await (await fetch(window.B1_AVATAR_URL)).blob():await idbGet();if(!blob)return null;
+    const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');const gl=await new GLTFLoader().parseAsync(await blob.arrayBuffer(),'');return gl})().catch(e=>{console.warn('avatar failed',e);return null});
+  return avatarP}
+async function makeAvatarFigure(){const gl=await loadAvatar();if(!gl)return null;const {clone}=await import('three/addons/utils/SkeletonUtils.js');return new SkinFigure(clone(gl.scene))}
+
 export const KEYS=Object.keys(SCENES);
 
 /* ---------- viewer ---------- */
@@ -505,7 +582,7 @@ class Viewer{
     const rim=new THREE.DirectionalLight(0xbfd4ff,1.1);rim.position.set(-3,2.5,-2.5);sc.add(rim);
     const floor=mesh(new THREE.CircleGeometry(2.6,64),mats().floor,false);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;sc.add(floor);
     const edge=mesh(new THREE.RingGeometry(2.6,2.66,64),new THREE.MeshStandardMaterial({color:0x111113,roughness:.7}),false);edge.rotation.x=-Math.PI/2;edge.position.y=.001;sc.add(edge);
-    this.fig=new Figure();sc.add(this.fig.g);this.update=this.spec.build(sc);
+    this.fig=opts.avatar||new Figure();this.avatar=!!opts.avatar;sc.add(this.fig.g);this.update=this.spec.build(sc);
     const cam=this.cam=new THREE.PerspectiveCamera(36,4/3,.05,30);cam.position.set(...this.spec.cam);
     const C=this.controls=new OrbitControls(cam,R.domElement);C.target.set(...this.spec.target);C.enableDamping=true;C.dampingFactor=.08;C.enablePan=false;C.minDistance=1.4;C.maxDistance=4.2;C.minPolarAngle=.25;C.maxPolarAngle=Math.PI/2-.04;C.rotateSpeed=.8;C.update();
     R.domElement.style.touchAction='pan-y';
@@ -521,7 +598,7 @@ class Viewer{
     this.phEl=hud.querySelector('.pl');this.barEl=hud.querySelector('b');this.repEl=hud.querySelector('.rep');
     const hint=this.hint=document.createElement('span');hint.className='hint';hint.textContent='Drag to turn';el.appendChild(hint);
     const ctl=document.createElement('div');ctl.className='ctl';
-    ctl.innerHTML=`<button type="button" data-a="play" aria-pressed="${!this.playing}">${this.playing?'Pause':'Play'}</button><button type="button" data-a="slow" aria-pressed="false">Slow-mo</button><button type="button" data-a="mus" aria-pressed="true">Muscles</button><button type="button" data-a="spin" aria-pressed="false">Spin</button><button type="button" data-a="reset">Reset view</button>`;
+    ctl.innerHTML=`<button type="button" data-a="play" aria-pressed="${!this.playing}">${this.playing?'Pause':'Play'}</button><button type="button" data-a="slow" aria-pressed="false">Slow-mo</button>${this.avatar?'':'<button type="button" data-a="mus" aria-pressed="true">Muscles</button>'}<button type="button" data-a="spin" aria-pressed="false">Spin</button><button type="button" data-a="reset">Reset view</button>`;
     el.appendChild(ctl);
     ctl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.a;
       if(a==='play'){this.playing=!this.playing;b.textContent=this.playing?'Pause':'Play';b.setAttribute('aria-pressed',String(!this.playing))}
@@ -558,13 +635,13 @@ class Viewer{
 
 function supported(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 const ok=supported();
-export function mount(el){
-  if(!ok||el.dataset.v3d==='1')return;const key=el.dataset.ex;if(!SCENES[key])return;el.dataset.v3d='1';
+export async function mount(el){
+  if(!ok||el.dataset.v3d==='1')return;const key=el.dataset.ex;if(!SCENES[key])return;el.dataset.v3d='1';let avatar=null;try{avatar=await makeAvatarFigure()}catch(e){console.warn('avatar',e)}
   if(!cssDone){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);cssDone=true}
-  try{new Viewer(el,key,{pri:(el.dataset.pri||'').split(',').filter(Boolean),sec:(el.dataset.sec||'').split(',').filter(Boolean),name:el.dataset.name})}catch(e){console.warn('3D view failed',e);el.dataset.v3d='0'}
+  try{new Viewer(el,key,{pri:(el.dataset.pri||'').split(',').filter(Boolean),sec:(el.dataset.sec||'').split(',').filter(Boolean),name:el.dataset.name,avatar})}catch(e){console.warn('3D view failed',e);el.dataset.v3d='0'}
 }
 /* mount every .v3d once it scrolls near the screen */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);mount(e.target)}}),{rootMargin:'200px'});
 function scan(){document.querySelectorAll('.v3d[data-ex]:not([data-watch])').forEach(el=>{el.dataset.watch='1';io.observe(el)})}
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
-window.B1_3D={KEYS,mount,_v:viewers};
+window.B1_3D={KEYS,mount,_v:viewers,resetAvatar:()=>{avatarP=null}};

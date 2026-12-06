@@ -486,6 +486,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="row"><button class="btn" type="button" id="saveSettings">Save settings</button></div>
     <hr style="border:0;border-top:1px solid var(--line);margin:0">
     <div class="grid" style="gap:10px">
+      <h3>Your 3D avatar</h3>
+      <p class="muted small">Load a realistic 3D model of yourself (a rigged .glb file from MetaPerson, Avaturn or any Mixamo-style avatar). Every 3D exercise scene will then show you doing the rep with the same correct form. It stays on this device only.</p>
+      <p class="small" id="avStatus">No avatar loaded. The scenes use the gray figure.</p>
+      <div class="row"><label class="btn ghost sm" style="cursor:pointer">Load my avatar (.glb)<input type="file" id="avFile" accept=".glb,model/gltf-binary" style="display:none"></label><button class="btn ghost sm" type="button" id="avRemove">Remove avatar</button></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:0">
+    <div class="grid" style="gap:10px">
       <h3>Backup</h3>
       <p class="muted small">Copy all your data as text and keep it somewhere safe. Paste it back here to restore.</p>
       <div class="row"><button class="btn ghost sm" type="button" id="copyData">Copy my data</button></div>
@@ -2050,6 +2057,13 @@ $('#openSettings').addEventListener('click',openSettings);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))$('#modal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)$('#modal').hidden=true});
 $('#saveSettings').addEventListener('click',()=>{const st=$('#setStart').value;if(st)S.settings.start=st;const p=num($('#setProtein').value);if(p)S.settings.protein=clamp(Math.round(p),60,300);const kc=num($('#setKcal').value);S.settings.kcal=kc?clamp(Math.round(kc),1200,5000):null;persist('settings');$('#modal').hidden=true;toast('Settings saved');render(false)});
+(function(){const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('b1-avatar',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const st=t=>{const e=$('#avStatus');if(e)e.textContent=t};
+  const check=async()=>{try{const db=await open();const q=db.transaction('f').objectStore('f').get('glb');q.onsuccess=()=>{if(q.result)st('Avatar loaded ('+Math.round(q.result.size/1024)+' KB). The 3D scenes show you.')}}catch(e){}};check();
+  $('#avFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(!/\.glb$/i.test(f.name)){toast('Pick a .glb file');return}
+    try{const db=await open();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(f,'glb');t.oncomplete=res;t.onerror=()=>rej(t.error)});toast('Avatar saved. Reloading the 3D scenes…');setTimeout(()=>location.reload(),900)}catch(err){toast('Could not save the avatar on this device')}});
+  $('#avRemove').addEventListener('click',async()=>{try{const db=await open();const t=db.transaction('f','readwrite');t.objectStore('f').delete('glb');t.oncomplete=()=>{toast('Avatar removed');setTimeout(()=>location.reload(),700)}}catch(e){}});
+})();
 $('#copyData').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('Copied. Paste it into a note to keep it safe.')}catch(e){const b=$('#importBox');b.value=JSON.stringify(S);b.select();toast('Select and copy the text in the box')}});
 $('#importData').addEventListener('click',()=>{try{const o=JSON.parse($('#importBox').value);if(!o||typeof o!=='object'||!o.settings)throw 0;S.settings=Object.assign(defaultSettings(),o.settings);S.body=o.body||{entries:[]};S.sessions=o.sessions||{};S.diet=o.diet||{};S.habits=o.habits||null;allIds().forEach(id=>persist(id));$('#modal').hidden=true;toast('Backup restored');render(true)}catch(e){toast('That doesn’t look like a backup from this page')}});
 
@@ -2062,6 +2076,6 @@ initCloud();
 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="viewer3d.js?v=2"></script>
+<script type="module" src="viewer3d.js?v=3"></script>
 </body>
 </html>
