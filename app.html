@@ -535,7 +535,9 @@ const EQUIP={
   'hip-thrust':{n:'Bench + barbell with a pad (or hip thrust machine)',find:'A flat bench against a wall or rack, a barbell, and a thick foam pad for your hips. Some gyms have a dedicated hip thrust machine.'},
   'calf-standing':{n:'Standing calf raise machine',find:'Shoulder pads above a small step. No machine? Use the leg press platform or a Smith machine with a step.'},
   'calf-seated':{n:'Seated calf raise machine',find:'A low seat with a pad that sits on top of your knees and a small foot platform.'},
-  'captain':{n:'Captain’s chair (knee raise station)',find:'A tall frame with a back pad and two arm pads you rest your forearms on, legs hanging free. Often part of a pull-up / dip tower.'}
+  'captain':{n:'Captain’s chair (knee raise station)',find:'A tall frame with a back pad and two arm pads you rest your forearms on, legs hanging free. Often part of a pull-up / dip tower.'},
+  'dip-machine':{n:'Seated triceps dip machine',find:'You sit upright and press two handles down beside your body. A weight stack sits behind the seat.'},
+  'preacher':{n:'Preacher curl bench + EZ bar',find:'A seat with an angled pad in front that you rest the backs of your upper arms on. Use the EZ bar or dumbbells from the rack.'}
 };
 const OLD_PROGRAM={
   pushA:{name:'Push A',focus:'Chest focus',ex:[
@@ -840,40 +842,96 @@ const EX_POOL={};Object.values(OLD_PROGRAM).forEach(d=>d.ex.forEach(e=>{const c=
    breathe:'Out as you curl up.',feel:'Front of your upper arms.',
    mistakes:['Swinging your hips','Elbows drifting forward','Half reps that never straighten the arm'],
    tips:['Stand with your back against a wall if you can’t stop swinging.','Wrists hurt? Use an EZ bar instead.'],
-   swap:['EZ-bar curl','Dumbbell curl'],start:'A 10–20 kg fixed bar.'}
+   swap:['EZ-bar curl','Dumbbell curl'],start:'A 10–20 kg fixed bar.'},
+  {k:'flat-smith-press',n:'Flat Smith machine press',r:[8,10],rest:150,eq:'smith',pri:['chest'],sec:['delt-front','triceps'],
+   cue:'Flat bench, bar over your mid-chest. Shoulder blades pinched, lower slowly, press straight up.',
+   setup:['Roll a flat bench inside the Smith machine so the bar lines up with your mid-chest.','Set the safety stops just above your chest.','Grip a little wider than shoulder-width, pinch your shoulder blades together and down, then twist the bar to unhook it.'],
+   how:['Lower the bar slowly (2–3 seconds) to your mid-chest, elbows about 45° from your body.','Touch lightly. No bounce.','Press up until your arms are straight, then twist the bar back onto the hooks after the set.'],
+   breathe:'Big breath in before you lower, out as you press.',feel:'Middle and lower chest, front shoulders, triceps.',
+   mistakes:['Bouncing the bar off your chest','Butt lifting off the bench','Elbows flared straight out','Skipping the safety stops'],
+   tips:['Flat pressing covers your lower chest, so you don’t need a decline press.'],
+   swap:['Flat barbell bench press','Machine chest press'],start:'The empty bar, then add 2.5 kg a side.'},
+  {k:'triceps-dip-machine',n:'Triceps dip machine',r:[8,12],rest:120,eq:'dip-machine',pri:['triceps'],sec:['chest','delt-front'],
+   cue:'Sit tall, elbows tucked to your sides, press down until your arms are straight.',
+   setup:['Set the seat so the handles sit just below chest height.','Sit upright with your back on the pad, grab the handles, elbows close to your body.'],
+   how:['Press the handles down until your arms are straight.','Squeeze your triceps for 1 second.','Let the handles rise slowly until your elbows are bent about 90°.'],
+   breathe:'Out as you press down.',feel:'Back of your upper arms (all three triceps heads).',
+   mistakes:['Leaning forward so your chest takes over','Elbows flaring out','Letting the stack slam between reps'],
+   tips:['This is your heavy triceps lift. Add weight here first.'],
+   swap:['Assisted dips','Close-grip Smith press'],start:'About half the stack, then adjust.'},
+  {k:'db-shrug',n:'Dumbbell shrug',r:[10,12],rest:75,eq:'dumbbells',pri:['traps'],sec:['forearms'],
+   cue:'Shoulders straight up toward your ears, hold 1 second, lower slowly. Keep it light.',
+   setup:['Stand tall holding a dumbbell at each side, palms facing your body.'],
+   how:['Lift your shoulders straight up toward your ears.','Hold for 1 second at the top.','Lower slowly to a full stretch.'],
+   breathe:'Out as you shrug up.',feel:'Upper traps, between your neck and shoulders.',
+   mistakes:['Rolling your shoulders in circles','Bending your elbows to pull','Going so heavy you only move a few centimetres'],
+   tips:['Kept light on purpose: huge upper traps make your shoulders look narrower, which works against a V-taper.'],
+   swap:['Smith machine shrug','Cable shrug'],start:'14–20 kg per hand.'},
+  {k:'incline-db-curl',n:'Incline dumbbell curl',r:[10,12],rest:90,eq:'db-incline',pri:['biceps'],sec:['forearms'],
+   cue:'Bench at 45°, arms hanging straight down behind you. Curl without moving your elbows forward.',
+   setup:['Set the bench to about 45° and sit back with your shoulders against the pad.','Let a dumbbell hang in each hand, arms straight down, palms forward.'],
+   how:['Curl both dumbbells up without letting your elbows drift forward.','Squeeze at the top.','Lower slowly to a full stretch.'],
+   breathe:'Out as you curl up.',feel:'Biceps, especially the outer long head (the peak).',
+   mistakes:['Elbows swinging forward','Shoulders lifting off the pad','Cutting the stretch at the bottom short'],
+   tips:['The stretch with your arms behind your body is what makes this the best long-head exercise.'],
+   swap:['Bayesian cable curl','Dumbbell curl'],start:'6–10 kg per hand.'},
+  {k:'preacher-curl',n:'Preacher curl',r:[10,12],rest:90,eq:'preacher',pri:['biceps'],sec:['forearms'],
+   cue:'Armpits snug on the pad. Curl up, then lower slowly almost to straight.',
+   setup:['Set the seat so your armpits rest on top of the pad.','Hold an EZ bar or a dumbbell with an underhand grip, upper arms flat on the pad.'],
+   how:['Curl the weight up until your forearms are vertical.','Squeeze for 1 second.','Lower slowly until your arms are almost straight.'],
+   breathe:'Out as you curl up.',feel:'Biceps, especially the inner short head (fullness).',
+   mistakes:['Lifting your elbows off the pad','Dropping fast at the bottom (hard on the elbow)','Leaning back to swing the weight'],
+   tips:['Use a preacher machine if there is one. It works the same.'],
+   swap:['Machine preacher curl','Concentration curl'],start:'An empty EZ bar or 6–10 kg dumbbell.'},
+  {k:'russian-twist',n:'Russian twist',r:[20,20],rest:45,eq:'mat',pri:['obliques'],sec:['abs'],
+   cue:'Lean back, chest up, turn your shoulders side to side. 20 means 10 each side.',
+   setup:['Sit on a mat with your knees bent and heels on the floor.','Lean back about 45° with a straight back. Hold a plate or dumbbell at your chest if body weight is easy.'],
+   how:['Turn your shoulders to one side and touch the weight near your hip.','Turn to the other side. That is 2 reps.','Move with control, not speed.'],
+   breathe:'Breathe out as you turn each way.',feel:'Sides of your stomach.',
+   mistakes:['Only moving your arms','Rounding your lower back','Going so fast you swing'],
+   tips:['Lift your feet off the floor once 20 reps feel easy.'],
+   swap:['Cable woodchopper','Side plank'],start:'Body weight, then a 5 kg plate.'},
+  {k:'wrist-curls',n:'Wrist curl + reverse wrist curl',r:[12,15],rest:60,eq:'dumbbells',pri:['forearms'],sec:[],
+   cue:'Forearms on your thighs or a bench. Palms up for one set, palms down straight after.',
+   setup:['Sit on a bench with your forearms on your thighs and your wrists just past your knees.','Hold light dumbbells.'],
+   how:['Palms up: let the dumbbells roll down to your fingertips, then curl your wrists up. Do all the reps.','Straight away, turn your palms down and lift the backs of your hands up. Do all the reps.','That pair is 1 set.'],
+   breathe:'Breathe normally.',feel:'Inside and outside of your forearms.',
+   mistakes:['Lifting your forearms off your thighs','Bouncing the weight','Going too heavy on the reverse curls'],
+   tips:['Reverse wrist curls need about half the weight of normal wrist curls.'],
+   swap:['Cable wrist curls','Farmer’s carry'],start:'6–10 kg for wrist curls, 3–5 kg for reverse.'}
 ].forEach(e=>{EX_POOL[e.k]=e});
 const pick=(k,flags={})=>Object.assign({},EX_POOL[k],flags);
 const PROGRAM={
-  push:{name:'Push A',title:'Push A',focus:'Chest, shoulders, triceps',color:'var(--train)',mins:60,
-    ex:[pick('barbell-bench',{main:1}),pick('seated-db-shoulder-press',{main:1,r:[8,10],rest:90}),pick('incline-db-press',{r:[10,12],rest:90}),pick('db-lateral-raise',{lat:1,r:[12,15],rest:60}),pick('rope-pushdown',{n:'Cable triceps pushdown',r:[10,12],rest:60})],
-    warm:['5 min on the bike or an incline walk','10 arm circles each way, 10 band pull-aparts','2 light sets of bench press: the empty bar, then about 75% of your working weight'],
-    dos:['Pinch your shoulder blades back and down before every press','Lower the weight slowly, 2–3 seconds','Keep lateral raises light and strict; feel the side of the shoulder','Rest the full 2 minutes on the bench press'],
-    donts:['Bouncing the bar off your chest','Flaring your elbows straight out to the sides','Arching your lower back on the shoulder press','Swinging heavy dumbbells on lateral raises']},
-  pull:{name:'Pull A',title:'Pull A',focus:'Back, biceps, rear and side shoulders',color:'var(--habit)',mins:60,
-    ex:[pick('lat-pulldown',{main:1,r:[8,10],rest:90}),pick('seated-cable-row',{main:1,r:[8,10],rest:90}),pick('cs-db-row'),pick('face-pull',{r:[12,15],rest:60}),pick('barbell-curl'),pick('cable-lateral-raise',{lat:1,r:[12,15],rest:60})],
-    warm:['5 min on the rowing machine or bike','10 arm swings and 10 band pull-aparts','2 light sets of lat pulldown to feel your lats'],
-    dos:['Think “elbows down and back”, not “hands”','Get a full stretch at the top of every pulldown','Squeeze your shoulder blades for 1 second on rows','Finish with lateral raises: wider shoulders make the V-taper'],
-    donts:['Pulling the bar behind your neck','Rocking your body to move the weight on rows','Swinging on curls','Shrugging your shoulders up to your ears']},
-  legs:{name:'Legs A',title:'Legs A',focus:'Quads, hamstrings, calves, core',color:'var(--protein)',mins:60,
-    ex:[pick('goblet-squat',{main:1}),pick('db-rdl',{main:1,n:'Romanian deadlift',r:[8,10],rest:120}),pick('leg-press',{r:[10,12],rest:90}),pick('seated-leg-curl',{n:'Seated or lying leg curl',r:[10,12],rest:60}),pick('standing-calf',{r:[12,15],rest:60}),pick('plank')],
-    warm:['5 min on the bike','10 bodyweight squats, 10 leg swings each side','1–2 light sets of goblet squats'],
-    dos:['Go as deep as you can with a flat lower back','Push your hips back on Romanian deadlifts; the weight slides down your legs','Lock the safety handles back in after every leg press set','Rest the full 2 minutes on squats and deadlifts'],
-    donts:['Bouncing out of the bottom of a squat','Letting your knees cave inward','Rounding your back on Romanian deadlifts','Skipping calves and planks because you are tired']},
-  pushB:{name:'Push B',title:'Push B',focus:'Upper chest, shoulders, triceps',color:'var(--train)',mins:60,
-    ex:[pick('incline-smith-press',{main:1}),pick('flat-db-press',{main:1,r:[10,12],rest:90}),pick('pec-deck',{n:'Machine chest fly',r:[12,15],rest:60}),pick('cable-lateral-raise',{lat:1,n:'Cable or dumbbell lateral raise',r:[8,15],rest:60}),pick('db-overhead-triceps')],
-    warm:['5 min on the bike or an incline walk','10 arm circles each way, 10 band pull-aparts','2 light sets of the incline press'],
-    dos:['Keep the bench at about 30° so your upper chest does the work','Get a deep stretch on the chest fly, then squeeze','Lateral raises: light, slow, lead with the elbows','Control every lowering phase'],
-    donts:['Setting the bench so steep it becomes a shoulder press','Slamming the fly handles together','Elbows flaring wide on overhead extensions','Rushing the rest on the two presses']},
-  pullB:{name:'Pull B',title:'Pull B',focus:'Back width, rear shoulders, arms',color:'var(--habit)',mins:55,
-    ex:[pick('assisted-pullup',{main:1,n:'Assisted pull-up (neutral grip)',r:[10,12],rest:90}),pick('single-arm-db-row',{main:1}),pick('straight-arm-pulldown',{n:'Straight-arm cable pulldown',r:[12,15],rest:60}),pick('reverse-pec-deck',{n:'Reverse pec deck (rear delt fly)',r:[12,15],rest:60}),pick('hammer-curl',{n:'Dumbbell hammer curl',r:[10,12],rest:60})],
-    warm:['5 min on the rowing machine or bike','10 arm swings and 10 band pull-aparts','1 light set of straight-arm pulldowns to feel your lats'],
-    dos:['Use less assistance on pull-ups as the weeks go by','Pull the dumbbell to your hip on rows, not your chest','Keep your arms straight on straight-arm pulldowns','Rear delt fly: light weight, slow squeeze'],
-    donts:['Dropping fast out of each pull-up','Twisting your body on single-arm rows','Turning straight-arm pulldowns into triceps pushdowns','Swinging on hammer curls']},
-  legsB:{name:'Legs B',title:'Legs B',focus:'Quads, hamstrings, glutes, core',color:'var(--protein)',mins:60,
-    ex:[pick('leg-press',{main:1,r:[8,10],rest:120}),pick('walking-lunge',{main:1}),pick('leg-extension',{r:[12,15],rest:60}),pick('lying-leg-curl',{n:'Seated or lying leg curl',r:[12,15],rest:60}),pick('hanging-knee-raise',{n:'Hanging knee raise or cable crunch',r:[12,15],rest:45})],
-    warm:['5 min on the bike','10 bodyweight squats, 10 walking lunges without weight','1–2 light sets of leg press'],
-    dos:['Lower the leg press until your knees reach about 90°','Take long steps on lunges and stay upright','Pause for 1 second at the top of leg extensions','Curl your hips up on knee raises, no swinging'],
-    donts:['Locking your knees straight on the leg press','Wobbling through lunges with weights that are too heavy','Lifting your hips on leg curls','Skipping the abs work']},
+  push:{name:'Push A',title:'Push A · chest first',focus:'Chest, shoulders, triceps',color:'var(--train)',mins:70,
+    ex:[pick('incline-smith-press',{main:1,n:'Incline Smith press (30°)',r:[6,10],rest:150}),pick('flat-smith-press',{main:1}),pick('pec-deck',{n:'Pec deck fly',r:[12,15],rest:90}),pick('machine-shoulder-press',{main:1,r:[8,12],rest:120}),pick('db-lateral-raise',{lat:1,n:'Lateral raise (cable or dumbbell)',r:[12,15],rest:90,sets:4}),pick('triceps-dip-machine',{main:1}),pick('overhead-triceps',{r:[10,12],rest:90}),pick('rope-pushdown',{n:'Rope pushdown',r:[12,15],rest:75,sets:2})],
+    warm:['5 min on the bike or treadmill','10 arm circles each way','2 ramp-up sets of incline press: about 50%, then 75% of your working weight'],
+    dos:['Pinch your shoulder blades back and down on every press','Lower every rep over 2–3 seconds','Get a deep stretch on the pec deck, then squeeze','Rest the full 2–3 minutes on the two presses'],
+    donts:['Bouncing the bar off your chest','Flaring your elbows straight out','Swinging on lateral raises','Cutting the overhead stretch short']},
+  pull:{name:'Pull A',title:'Pull A · back width first',focus:'Lats, mid back, rear delts, biceps',color:'var(--habit)',mins:65,
+    ex:[pick('lat-pulldown',{main:1,r:[8,10],rest:150}),pick('chest-supported-row',{main:1,n:'Machine row',r:[8,12],rest:120}),pick('seated-cable-row',{main:1,r:[10,12],rest:120}),pick('straight-arm-pulldown',{r:[12,15],rest:90,sets:2}),pick('reverse-pec-deck',{r:[12,15],rest:90}),pick('db-shrug',{sets:2}),pick('incline-db-curl',{sets:2}),pick('preacher-curl',{sets:2}),pick('hammer-curl',{r:[10,12],rest:75,sets:2})],
+    warm:['5 min on the rowing machine or bike','10 arm swings, 10 band pull-aparts','2 ramp-up sets of lat pulldown'],
+    dos:['Full stretch at the top of every pulldown','Drive your elbows down and back, not your hands','Squeeze your shoulder blades for 1 second on rows','Keep shrugs light'],
+    donts:['Pulling the bar behind your neck','Rocking your body on rows','Swinging on curls','Elbows drifting forward on incline curls']},
+  legs:{name:'Legs A',title:'Legs A · quads first',focus:'Quads, hamstrings, calves, abs, forearms',color:'var(--protein)',mins:70,
+    ex:[pick('squat',{main:1,n:'Hack squat',r:[6,10],rest:180}),pick('db-rdl',{main:1,n:'Romanian deadlift',r:[8,10],rest:150}),pick('leg-press',{main:1,r:[10,12],rest:120}),pick('seated-leg-curl',{r:[10,12],rest:90}),pick('seated-calf',{r:[12,15],rest:75,sets:4}),pick('cable-crunch',{r:[12,15],rest:60}),pick('hanging-knee-raise',{n:'Hanging leg raise',r:[10,15],rest:60}),pick('russian-twist',{sets:2}),pick('wrist-curls',{sets:2})],
+    warm:['5 min on the bike','10 bodyweight squats, 10 leg swings each side','2 ramp-up sets of hack squat'],
+    dos:['Go deep on the hack squat with your lower back flat on the pad','Push your hips back on RDLs; feel the hamstring stretch','Pause 1 second at the bottom of every calf raise','Rest the full 2–3 minutes on the first three lifts'],
+    donts:['Bouncing out of the bottom of a squat','Rounding your back on RDLs','Taking RDLs to failure','Rushing the abs at the end']},
+  pushB:{name:'Push B',title:'Push B · shoulders first',focus:'Shoulders, chest, triceps',color:'var(--train)',mins:70,
+    ex:[pick('machine-shoulder-press',{main:1,r:[8,12],rest:150}),pick('db-lateral-raise',{lat:1,n:'Lateral raise (cable or dumbbell)',r:[12,15],rest:90,sets:4}),pick('incline-smith-press',{main:1,n:'Incline Smith press (30°)',r:[6,10],rest:150}),pick('flat-smith-press',{main:1,rest:120}),pick('pec-deck',{n:'Pec deck fly',r:[12,15],rest:90}),pick('overhead-triceps',{r:[10,12],rest:90}),pick('triceps-dip-machine',{main:1}),pick('rope-pushdown',{n:'Rope pushdown',r:[12,15],rest:75,sets:2})],
+    warm:['5 min on the bike or treadmill','10 arm circles each way','2 ramp-up sets of shoulder press'],
+    dos:['Shoulders go first today, so push them hard while you are fresh','Lead lateral raises with your elbows','Lower every rep over 2–3 seconds','Overhead extensions come before dips today: full stretch'],
+    donts:['Arching your back on the shoulder press','Swinging on lateral raises','Bouncing the bar off your chest','Slamming the pec deck handles together']},
+  pullB:{name:'Pull B',title:'Pull B · back thickness first',focus:'Mid back, lats, rear delts, biceps',color:'var(--habit)',mins:65,
+    ex:[pick('chest-supported-row',{main:1,n:'Machine row',r:[8,12],rest:150}),pick('lat-pulldown',{main:1,r:[8,10],rest:150}),pick('straight-arm-pulldown',{r:[12,15],rest:90,sets:2}),pick('seated-cable-row',{main:1,r:[10,12],rest:120}),pick('reverse-pec-deck',{r:[12,15],rest:90}),pick('db-shrug',{sets:2}),pick('preacher-curl',{sets:2}),pick('incline-db-curl',{sets:2}),pick('hammer-curl',{r:[10,12],rest:75,sets:2})],
+    warm:['5 min on the rowing machine or bike','10 arm swings, 10 band pull-aparts','2 ramp-up sets of machine row'],
+    dos:['Rows go first today, so push them hard','Squeeze your shoulder blades for 1 second on every row','Keep your arms straight on straight-arm pulldowns','Preacher curls go first today'],
+    donts:['Lifting your chest off the row pad','Turning straight-arm pulldowns into triceps pushdowns','Elbows lifting off the preacher pad','Swinging on hammer curls']},
+  legsB:{name:'Legs B',title:'Legs B · hamstrings first',focus:'Hamstrings, quads, calves, abs, forearms',color:'var(--protein)',mins:70,
+    ex:[pick('db-rdl',{main:1,n:'Romanian deadlift',r:[8,10],rest:180}),pick('squat',{main:1,n:'Hack squat',r:[6,10],rest:180}),pick('seated-leg-curl',{r:[10,12],rest:90,swap:['Lying leg curl','Nordic curl']}),pick('leg-press',{main:1,r:[10,12],rest:120}),pick('standing-calf',{r:[12,15],rest:75,sets:4}),pick('cable-crunch',{r:[12,15],rest:60}),pick('hanging-knee-raise',{n:'Hanging leg raise',r:[10,15],rest:60}),pick('plank',{r:[45,60],rest:45,sets:2}),pick('wrist-curls',{sets:2})],
+    warm:['5 min on the bike','10 bodyweight good mornings, 10 leg swings each side','2 ramp-up sets of RDL'],
+    dos:['Hamstrings go first today','Rest the full 3 minutes between RDLs and hack squats','Pause 1 second at the bottom of every calf raise','Stop RDL sets 1–2 reps short, never to failure'],
+    donts:['Rounding your back on RDLs','Locking your knees on the leg press','Lifting your hips on leg curls','Skipping the abs and forearms']},
   /* the old 5-day split, kept so earlier logs still show their names */
   upper:{name:'Upper',title:'Upper day',focus:'Chest, back, arms',color:'var(--accent)',mins:60,old:1,
     ex:[pick('flat-db-press',{main:1}),pick('assisted-pullup',{main:1}),pick('pec-deck'),pick('chest-supported-row'),pick('hammer-curl'),pick('overhead-triceps')],warm:[],dos:[],donts:[]},
@@ -1177,7 +1235,7 @@ async function initCloud(){
 function startKey(){if(!S.settings.start){S.settings.start=todayKey();saveLocal()}return S.settings.start}
 function weekNum(k=todayKey()){return Math.max(1,Math.floor(daysBetween(startKey(),k)/7)+1)}
 function phaseOf(wk){const p=PHASES.find(p=>wk>=p.from&&wk<=p.to)||PHASES[3],b=blockWeek(wk);return Object.assign({},p,{rir:b===1||b===8?'3':b===7?'3+':(p.n>=3?'1–2':'2'),blk:b})}
-function setsFor(ex,wk){return DELOADS.includes(wk)?2:3}
+function setsFor(ex,wk){const b=ex.sets||3;if(DELOADS.includes(wk))return Math.max(1,Math.ceil(b/2));if(wk<=2&&!ex.main)return Math.min(b,2);return b}
 function kcalTarget(){return S.settings.kcal||phaseOf(weekNum()).kcal}
 function proteinTarget(){return S.settings.protein||150}
 function scheduled(k){return WEEKDAY[parseKey(k).getDay()]}
@@ -1316,6 +1374,8 @@ function cableArt(pulley='mid',att='d'){
   return Fl()+Rc(180,14,50,139,6)+Stack(192,44,26,96)+Ln(172,18,172,148,3,SOFT)+Ci(172,py,7,'var(--surface)',INK,2.5)+Ln(172,py,hand[0],hand[1],1.6,SOFT)+attachment(att,hand[0],hand[1]);
 }
 const ART={
+  'dip-machine':()=>ART['shoulder-press'](),
+  'preacher':()=>ART['ez-bar'](),
   'db-flat':()=>Fl()+Pd(62,98,192,98)+Ln(82,105,74,152)+Ln(172,105,180,152)+Ln(64,152,92,152)+Ln(162,152,190,152)+Db(36,140)+Db(226,140),
   'db-incline':()=>Fl()+Pd(122,104,176,104)+Pd(118,100,72,52)+Ln(150,110,150,152)+Ln(98,80,112,152)+Ln(92,152,176,152)+Db(36,140)+Db(226,140),
   'db-seated':()=>Fl()+Pd(122,106,174,106)+Pd(118,102,118,36)+Ln(150,112,150,152)+Ln(118,110,118,152)+Ln(104,152,176,152)+Db(36,140)+Db(226,140),
@@ -2076,6 +2136,6 @@ initCloud();
 
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<script type="module" src="viewer3d.js?v=4"></script>
+<script type="module" src="viewer3d.js?v=5"></script>
 </body>
 </html>
